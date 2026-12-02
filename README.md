@@ -66,7 +66,7 @@ python src/verification/verif_duckdb.py
 python src/verification/benchmark.py
 ```
 
-**Sur Onyxia (S3)** : après l'étape 1, lancer `python src/bronze/envoi_s3.py` pour copier les données brutes et les hypothèses sur le bucket, puis les étapes 2 et 3 avec `STORAGE=s3` (par exemple `STORAGE=s3 python src/silver/nettoyage.py`). La vérification DuckDB relit les fichiers locaux de `data/` : la lancer en mode local.
+**Sur Onyxia (S3)** : après l'étape 1, lancer `python src/bronze/envoi_s3.py` pour copier les données brutes et les hypothèses sur le bucket, puis les étapes 2 et 3 avec `STORAGE=s3` (par exemple `STORAGE=s3 python src/silver/nettoyage.py`). En mode S3, les résultats gold sont aussi copiés en CSV dans `data/gold/` : la vérification DuckDB et les graphiques se lancent donc directement après, sur le même service.
 
 **Relancer une étape** : chaque script relit la couche précédente et réécrit la sienne (mode `overwrite`). On peut donc relancer une étape seule, par exemple `python src/gold/rentabilite.py` après avoir modifié une hypothèse. `python src/gold/graphique.py` redessine les graphiques sans Spark, à partir de `data/gold/rentabilite.csv`.
 

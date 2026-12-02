@@ -93,10 +93,12 @@ def ecrire(df, couche: str, nom: str, csv: bool = False) -> None:
         if csv:
             if STORAGE == "s3":
                 df.coalesce(1).write.mode("overwrite").option("header", True).csv(f"{chemin}_csv")
-            else:
-                fichier_csv = RACINE / "data" / couche / f"{nom}.csv"
-                fichier_csv.parent.mkdir(parents=True, exist_ok=True)
-                df.toPandas().to_csv(fichier_csv, index=False, encoding="utf-8")
+            # Dans tous les cas, une copie locale data/<couche>/<nom>.csv (petits résultats) :
+            # en mode S3, c'est elle que lisent les graphiques et la vérification DuckDB
+            # sur le service Onyxia, sans devoir relancer le pipeline en mode local.
+            fichier_csv = RACINE / "data" / couche / f"{nom}.csv"
+            fichier_csv.parent.mkdir(parents=True, exist_ok=True)
+            df.toPandas().to_csv(fichier_csv, index=False, encoding="utf-8")
     print(f"   -> écrit : {couche}/{nom}")
 
 
