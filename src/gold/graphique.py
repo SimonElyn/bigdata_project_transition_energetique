@@ -79,13 +79,18 @@ def barres(resultats: pd.DataFrame) -> Path:
         return next((c for debut, c in COULEURS_FAMILLE.items() if solution.startswith(debut)), "grey")
 
     fig, axes = plt.subplots(2, 2, figsize=(15, 9), sharex=True)
-    maximum = resultats["retour_annees"].max()
+    rentables = resultats.dropna(subset=["retour_annees"])
+    maximum = rentables["retour_annees"].max() if not rentables.empty else 1
     for ax, (dept, infos) in zip(axes.flat, DEPARTEMENTS.items()):
         # les solutions du département, la plus rentable en haut
-        d = resultats[resultats["departement"] == dept].sort_values("retour_annees", ascending=False)
-        b = ax.barh(d["solution"], d["retour_annees"], color=[couleur(s) for s in d["solution"]])
-        # le nombre d'années écrit au bout de chaque barre
-        ax.bar_label(b, labels=[f"{a:.1f} ans" for a in d["retour_annees"]], padding=4, fontsize=9)
+        d = rentables[rentables["departement"] == dept].sort_values("retour_annees", ascending=False)
+        if d.empty:
+            ax.text(0.5, 0.5, "Aucune solution rentable", ha="center", va="center",
+                    transform=ax.transAxes)
+        else:
+            b = ax.barh(d["solution"], d["retour_annees"], color=[couleur(s) for s in d["solution"]])
+            # le nombre d'années écrit au bout de chaque barre
+            ax.bar_label(b, labels=[f"{a:.1f} ans" for a in d["retour_annees"]], padding=4, fontsize=9)
         ax.set_title(f"{infos['nom']} ({dept}) - zone {infos['zone']}", fontweight="bold")
         ax.set_xlim(0, maximum * 1.15)                    # de la place pour les étiquettes
         ax.grid(axis="x", alpha=0.3)
