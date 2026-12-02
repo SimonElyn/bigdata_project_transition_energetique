@@ -8,6 +8,8 @@ Résultat TEL QUEL dans data/bronze/carburants/prix_carburants.csv.
 Lancer depuis la racine du projet :
     .venv\\Scripts\\python src\\bronze\\carburants.py
 """
+import csv
+import io
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -37,7 +39,12 @@ reponse.raise_for_status()
 FICHIER_SORTIE.parent.mkdir(parents=True, exist_ok=True)
 FICHIER_SORTIE.write_bytes(reponse.content)                    # on écrit la réponse brute
 
-nb_stations = reponse.content.count(b"\n") - 1
+lecteur_csv = csv.reader(io.StringIO(reponse.content.decode("utf-8-sig"), newline=""))
+try:
+    next(lecteur_csv)
+except StopIteration as exc:
+    raise ValueError("L'API a renvoyé un CSV vide.") from exc
+nb_stations = sum(1 for _ in lecteur_csv)
 print(f"Fichier écrit : {FICHIER_SORTIE.relative_to(RACINE)}")
 print(f"Total : {nb_stations} stations, {FICHIER_SORTIE.stat().st_size / 1e6:.3f} Mo")
 print(f"Fin : {datetime.now():%Y-%m-%d %H:%M:%S}")
