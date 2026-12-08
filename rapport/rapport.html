@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Framework Big Data - Rentabilité de la transition énergétique</title>
+<!--
+  Rapport du projet (4 pages maximum).
+  Pour obtenir le PDF : ouvrir ce fichier dans Edge ou Chrome, Ctrl+P,
+  « Enregistrer au format PDF », marges « Par défaut », cocher « Graphiques d'arrière-plan ».
+  Les passages surlignés en jaune [À COMPLÉTER] sont à remplir après la session Onyxia.
+-->
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.35; color: #1d1d1d; }
+  h1 { font-size: 16pt; margin: 0 0 2px; }
+  h2 { font-size: 12pt; margin: 12px 0 4px; color: #1d3557; border-bottom: 1px solid #a8b8cc; padding-bottom: 2px; }
+  h3 { font-size: 10.5pt; margin: 8px 0 3px; }
+  p { margin: 3px 0 5px; }
+  ul { margin: 2px 0 5px; padding-left: 18px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 6px; font-size: 8.8pt; }
+  th, td { border: 1px solid #c5ccd6; padding: 2px 5px; text-align: left; }
+  th { background: #e8eef5; }
+  td.n { text-align: right; }
+  .sous-titre { color: #555; margin-bottom: 6px; }
+  .todo { background: #fff3a3; }
+  .schema { display: flex; align-items: stretch; gap: 4px; margin: 6px 0; font-size: 8.5pt; }
+  .schema div { flex: 1; border: 1.5px solid #1d3557; border-radius: 4px; padding: 4px 5px; }
+  .schema .fleche { flex: 0 0 auto; border: none; align-self: center; font-size: 14pt; padding: 0; }
+  .schema b { display: block; text-align: center; }
+  .bronze { background: #f3e1cf; } .silver { background: #e6e9ee; } .gold { background: #fbefc4; } .verif { background: #dff0e3; }
+  img { display: block; margin: 4px auto; }
+  .legende { font-size: 8.5pt; color: #555; text-align: center; margin-top: 0; }
+  .saut { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Rentabilité de la transition énergétique : comparatif par zone climatique</h1>
+<p class="sous-titre">Framework Big Data - ING4 - <span class="todo">[GrXX]</span> - Simon Elyn, Yohann <span class="todo">[NOM]</span>, Yacine <span class="todo">[NOM]</span>
+- Dépôt : github.com/SimonElyn/bigdata_project_transition_energetique</p>
+
+<h2>1. Problématique et données</h2>
+<p><b>Question :</b> en combien d'années se rentabilisent l'isolation (toiture, murs), la pompe à chaleur
+(qui remplace le gaz, le fioul ou des radiateurs électriques), les panneaux solaires et la voiture électrique
+pour une maison individuelle, et ce délai change-t-il selon la zone climatique ? On compare quatre départements :
+Bas-Rhin (H1b), Paris (H1a), Ille-et-Vilaine (H2a) et Bouches-du-Rhône (H3).
+Une seule formule pour toutes les solutions : <b>années de retour = investissement net (aides déduites) ÷ gain par an</b>.</p>
+
+<table>
+<tr><th>Source</th><th>Accès</th><th>Contenu gardé</th><th>Taille brute</th></tr>
+<tr><td>DPE logements existants (ADEME)</td><td>API data.ademe.fr</td><td>~22 500 maisons tirées au hasard, 12 colonnes</td><td class="n">2,30 Mo</td></tr>
+<tr><td>Prix des carburants (flux instantané)</td><td>API data.economie.gouv.fr</td><td>1 240 relevés de prix, ~620 stations</td><td class="n">0,06 Mo</td></tr>
+<tr><td>PVGIS PVcalc (Commission européenne)</td><td>API JRC</td><td>production de 1 kWc, 4 chefs-lieux</td><td class="n">0,02 Mo</td></tr>
+<tr><td>PVGIS MRcalc, températures 2005-2023</td><td>API JRC</td><td>19 ans × 12 mois × 4 villes</td><td class="n">0,04 Mo</td></tr>
+<tr><td>Tarifs de l'énergie, coûts des travaux, aides</td><td>CSV construits et sourcés ligne à ligne</td><td>prix €/kWh, 25 paramètres</td><td class="n">&lt; 0,01 Mo</td></tr>
+<tr><th colspan="3">Total des données brutes (limite du sujet : 5 Mo)</th><th class="n">≈ 2,4 Mo</th></tr>
+</table>
+<p>Toutes les sources sont publiques (Licence Ouverte Etalab ou réutilisation libre avec citation). Les données sont
+téléchargées par les scripts à chaque exécution : rien n'est copié à la main.</p>
+
+<h2>2. Pipeline et choix techniques</h2>
+<div class="schema">
+  <div class="bronze"><b>Bronze</b>CSV / JSON bruts tels que téléchargés (4 API + 2 CSV d'hypothèses). <i>src/bronze/*.py</i>, puis envoi_s3.py</div>
+  <div class="fleche">➜</div>
+  <div class="silver"><b>Silver</b>Nettoyage et typage avec Spark, rapport qualité. Parquet. <i>src/silver/nettoyage.py</i></div>
+  <div class="fleche">➜</div>
+  <div class="gold"><b>Gold</b>Années de retour par solution et département, synthèse par zone, graphiques. Parquet + CSV + PNG. <i>src/gold/</i></div>
+  <div class="fleche">➜</div>
+  <div class="verif"><b>Vérification</b>Calcul refait en SQL avec DuckDB + benchmark. <i>src/verification/</i></div>
+</div>
+<ul>
+  <li><b>Stockage :</b> bucket S3 (MinIO) d'Onyxia, <code>s3://<span class="todo">[id_onyxia]</span>/energie/{bronze,silver,gold}/</code>.
+      Une seule variable <code>STORAGE=local|s3</code> fait tourner le même code sur un PC ou sur Onyxia (<code>src/commun.py</code>).</li>
+  <li><b>Parquet en silver et gold :</b> format colonne, compressé et typé ; Spark ne lit que les colonnes utiles.
+      Le CSV est gardé en bronze (fidélité à la source) et en sortie gold (lisible par tous).</li>
+  <li><b>Spark pour le pipeline :</b> c'est l'outil qui passe à l'échelle (voir la section 5) ; le même code tourne en local et sur le cluster.</li>
+  <li><b>DuckDB pour la vérification :</b> un second moteur, indépendant de Spark, refait le nettoyage et le calcul de la pompe à chaleur
+      en SQL à partir des données brutes : <b>22 195 maisons gardées des deux côtés, 12 résultats sur 12 identiques</b>.</li>
+  <li><b>Climat :</b> degrés-jours unifiés (base 18 °C) calculés à partir des températures mensuelles PVGIS ;
+      production solaire en kWh par kWc et par an, aussi tirée de PVGIS.</li>
+</ul>
+
+<h3>Benchmark : nos propres mesures</h3>
+<table>
+<tr><th>Données (médiane de 3 essais, PC Windows 6 cœurs)</th><th>pandas</th><th>DuckDB</th><th>Spark</th></tr>
+<tr><td>×1 (22 457 lignes)</td><td class="n">0,03 s</td><td class="n">0,20 s</td><td class="n">0,67 s</td></tr>
+<tr><td>×10 (224 570 lignes)</td><td class="n">0,05 s</td><td class="n">0,21 s</td><td class="n">0,63 s</td></tr>
+<tr><td>×50 (1,1 million de lignes)</td><td class="n">0,14 s</td><td class="n">0,26 s</td><td class="n">0,66 s</td></tr>
+</table>
+<p>À notre volume, pandas est le plus rapide et Spark le plus lent : Spark paie un coût fixe d'environ 0,6 s
+(planification, lancement des tâches). Mais le temps de pandas croît avec les données (×5,6 entre ×1 et ×50),
+alors que celui de Spark reste stable. Spark n'est donc pas justifié par la vitesse aujourd'hui, mais par sa capacité
+à traiter des données qui ne tiennent plus en mémoire sur une seule machine.</p>
+
+<h2>3. Qualité des données</h2>
+<p>Chaque contrôle est compté et enregistré dans <code>silver/rapport_qualite</code> (Parquet et CSV) au lieu d'être corrigé en silence.</p>
+<table>
+<tr><th>Source</th><th>Problème détecté</th><th>Lignes</th><th>%</th><th>Traitement</th></tr>
+<tr><td>DPE</td><td>doublon de numéro de DPE</td><td class="n">0</td><td class="n">0,0</td><td>ligne supprimée</td></tr>
+<tr><td>DPE</td><td>surface manquante ou hors de [15, 500] m²</td><td class="n">243</td><td class="n">1,1</td><td>ligne supprimée</td></tr>
+<tr><td>DPE</td><td>consommation de chauffage nulle ou hors de [5, 800] kWh/m²</td><td class="n">20</td><td class="n">0,1</td><td>ligne supprimée</td></tr>
+<tr><td>DPE</td><td>zone climatique vide ou incohérente avec le département</td><td class="n">888</td><td class="n">4,0</td><td>zone reprise du département</td></tr>
+<tr><td>DPE</td><td>année de construction manquante</td><td class="n">10 200</td><td class="n">45,4</td><td>gardée (colonne non utilisée)</td></tr>
+<tr><td>DPE</td><td>isolation de la toiture non renseignée</td><td class="n">10 761</td><td class="n">47,9</td><td>exclue du seul calcul toiture</td></tr>
+<tr><td>Carburants</td><td>prix absent (carburant non vendu)</td><td class="n">182</td><td class="n">14,7</td><td>ligne supprimée</td></tr>
+<tr><td>Carburants</td><td>prix vieux de plus de 30 jours</td><td class="n">18</td><td class="n">1,5</td><td>ligne supprimée</td></tr>
+</table>
+<p><b>Bilan :</b> 22 457 maisons brutes, 22 195 gardées (98,8 %). Les gros taux de valeurs manquantes (année, toiture)
+ne font pas perdre de maisons : l'année n'entre dans aucun calcul, et une toiture non renseignée correspond souvent
+à des combles aménagés. Le calcul toiture repose malgré tout sur 573 à 1 809 maisons mal isolées par département.</p>
+
+<h2>4. Résultats</h2>
+<img src="img/graphique_zones.png" style="width: 80%;">
+<p class="legende">Années de retour moyennes par domaine et par zone, avec l'indice de froid (degrés-jours) et l'indice de soleil (PVGIS).</p>
+
+<table>
+<tr><th>Années de retour</th><th>Bas-Rhin H1b</th><th>Paris H1a</th><th>Ille-et-Vilaine H2a</th><th>Bouches-du-Rhône H3</th></tr>
+<tr><td>Degrés-jours / température moyenne</td><td class="n">2 631 / 11,2 °C</td><td class="n">2 356 / 11,9 °C</td><td class="n">2 226 / 12,1 °C</td><td class="n">1 274 / 16,0 °C</td></tr>
+<tr><td>Isolation de la toiture</td><td class="n">1,4</td><td class="n">2,0</td><td class="n">1,5</td><td class="n">3,5</td></tr>
+<tr><td>Isolation des murs</td><td class="n">9,6</td><td class="n">11,4</td><td class="n">12,7</td><td class="n">18,1</td></tr>
+<tr><td>Pompe à chaleur (remplace fioul)</td><td class="n">3,1</td><td class="n">3,1</td><td class="n">3,6</td><td class="n">3,7</td></tr>
+<tr><td>Pompe à chaleur (remplace gaz)</td><td class="n">5,8</td><td class="n">4,4</td><td class="n">8,0</td><td class="n">7,6</td></tr>
+<tr><td>Pompe à chaleur (remplace radiateurs électriques)</td><td class="n">8,0</td><td class="n">15,0</td><td class="n">10,5</td><td class="n">15,1</td></tr>
+<tr><td>Voiture électrique (vs essence / vs diesel)</td><td class="n">4,1 / 4,7</td><td class="n">4,4 / 4,8</td><td class="n">4,5 / 5,2</td><td class="n">4,4 / 4,9</td></tr>
+<tr><td>Panneaux solaires (3 kWc)</td><td class="n">24,5</td><td class="n">24,7</td><td class="n">24,1</td><td class="n">17,2</td></tr>
+</table>
+<ul>
+  <li><b>Le froid accélère l'isolation :</b> la toiture se rembourse en 1,4 an à Strasbourg contre 3,5 ans à Marseille, les murs en 9,6 ans
+      contre 18,1 ans. Moins il fait froid, moins il y a de chauffage à économiser.</li>
+  <li><b>La pompe à chaleur dépend surtout de l'énergie remplacée :</b> environ 3 à 4 ans face au fioul partout, mais 8 à 15 ans face
+      à des radiateurs électriques, car l'électricité directe consomme déjà peu dans les maisons concernées (5 000 à 10 000 kWh/an).</li>
+  <li><b>Le soleil inverse le classement :</b> les panneaux solaires sont la seule solution plus rentable au sud (17 ans contre ~24 ans ailleurs).</li>
+  <li><b>La voiture électrique ne dépend pas du climat :</b> 4 à 5 ans partout ; seul le prix local du carburant compte.</li>
+</ul>
+
+<h2>5. Limites</h2>
+<ul>
+  <li><b>Consommations conventionnelles :</b> le DPE estime la consommation d'un logement « standard », souvent supérieure à la consommation réelle ;
+      les gains sont donc plutôt optimistes.</li>
+  <li><b>Prix figés :</b> tarifs de l'énergie et du carburant au moment du téléchargement, sans évolution sur la durée.</li>
+  <li><b>Coûts des travaux et aides :</b> moyennes nationales ; les paramètres non sourcés sont marqués HYPOTHÈSE dans
+      <code>couts_travaux.csv</code>. Le COP de la pompe à chaleur est fixé par zone (2,8 / 3,2 / 3,6).</li>
+  <li><b>Échantillon :</b> tirage aléatoire de ~22 500 DPE ; les chiffres varient légèrement d'une exécution à l'autre.
+     </li>
+  <li><b>Climat simplifié :</b> degrés-jours approchés à partir de moyennes mensuelles (et non journalières), une seule ville par département.</li>
+</ul>
+
+<h2>6. Et si les données étaient 100 fois plus grosses ?</h2>
+<p>×100 correspond à environ 2,2 millions de DPE et 230 Mo de CSV brut.</p>
+<ul>
+  <li><b>Ingestion :</b> l'API paginée deviendrait le goulot d'étranglement ; on passerait par l'export complet du jeu de données
+      (fichier unique), téléchargé directement sur S3, plutôt que par des milliers d'appels.</li>
+  <li><b>Stockage :</b> Parquet partitionné par département (<code>partitionBy("code_departement")</code>) : chaque calcul ne lit que les
+      départements utiles et seulement les colonnes nécessaires.</li>
+  <li><b>Calcul :</b> le code Spark ne change pas ; on augmente le nombre d'exécuteurs sur Onyxia. Notre benchmark montre que pandas
+      reste rapide jusqu'à 1,1 million de lignes, mais au-delà de la mémoire d'une machine, seul Spark continue de fonctionner.</li>
+  <li><b>Ce qui ne change pas :</b> les tables d'hypothèses, de carburants et de climat restent minuscules ; Spark les diffuse automatiquement
+      à chaque exécuteur (jointure <i>broadcast</i>) au lieu de mélanger les données.</li>
+</ul>
+
+<h2>7. Preuves</h2>
+<table>
+<tr><th>Fichier</th><th>Ce qu'il prouve</th></tr>
+<tr><td><code>evidence/01_...png</code> à <code>08_...png</code></td><td class="todo">[À COMPLÉTER après Onyxia] service Onyxia, ID et date/heure visibles : upload bronze sur S3, exécution de chaque script, rapport qualité, listing silver et gold sur S3, Spark UI</td></tr>
+<tr><td><code>evidence/verification_duckdb.txt</code></td><td>22 195 maisons et 12/12 résultats identiques entre Spark et DuckDB</td></tr>
+<tr><td><code>evidence/benchmark.csv</code>, <code>benchmark.png</code></td><td>temps de pandas, DuckDB et Spark de 22 457 à 1,1 million de lignes</td></tr>
+<tr><td><code>data/silver/rapport_qualite.csv</code> (sur S3 : <code>silver/rapport_qualite/</code>)</td><td>le comptage des problèmes de qualité de la section 3</td></tr>
+<tr><td><code>src/hypotheses/*.csv</code></td><td>chaque prix, coût et aide, avec sa source</td></tr>
+</table>
+<p>Reproduction complète : voir le <code>README.md</code> du dépôt (commandes étape par étape, en local et sur Onyxia).</p>
+
+</body>
+</html>
