@@ -75,3 +75,14 @@ python src/verification/benchmark.py
 - `src/hypotheses/hypotheses_projet_transition_energetique.html` : synthèse lisible de toutes les hypothèses.
 - `evidence/verification_duckdb.txt` : le calcul de la pompe à chaleur refait en SQL avec DuckDB à partir des données brutes donne 12 résultats sur 12 identiques à Spark.
 - `evidence/benchmark.csv` et `benchmark.png` : temps de pandas, DuckDB et Spark sur le même calcul, de 22 000 à 1,1 million de lignes.
+
+### Benchmark : résultats mesurés
+Même calcul (lecture du CSV des DPE, conso médiane par département et énergie), médiane de 3 essais, sur un PC Windows 6 cœurs :
+
+| Données | pandas | DuckDB | Spark |
+|---|---|---|---|
+| ×1 (22 457 lignes) | 0,03 s | 0,20 s | 0,67 s |
+| ×10 (224 570 lignes) | 0,05 s | 0,21 s | 0,63 s |
+| ×50 (1,1 million de lignes) | 0,14 s | 0,26 s | 0,66 s |
+
+À ce volume, pandas est le plus rapide et Spark le plus lent, à cause de son temps de démarrage fixe (~0,6 s). Mais le temps de pandas croît avec les données alors que celui de Spark reste stable : Spark se justifie quand les données ne tiennent plus en mémoire sur une seule machine.
