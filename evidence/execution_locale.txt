@@ -1,0 +1,81 @@
+Exécution locale du pipeline (STORAGE=local) - machine : MINGW64_NT-10.0-26300 - 2026-12-11 18:53:41
+Données brutes (bronze) téléchargées par src/bronze/*.py :
+data/bronze/carburants/:
+drwxr-xr-x 1 elyns 197609     0 2026-11-14 17:23 .
+drwxr-xr-x 1 elyns 197609     0 2026-11-14 17:24 ..
+-rw-r--r-- 1 elyns 197609 57692 2026-11-14 17:23 prix_carburants.csv
+
+data/bronze/dpe/:
+drwxr-xr-x 1 elyns 197609       0 2026-11-14 17:13 .
+drwxr-xr-x 1 elyns 197609       0 2026-11-14 17:24 ..
+-rw-r--r-- 1 elyns 197609 2302117 2026-11-14 17:13 dpe_maisons.csv
+
+data/bronze/pvgis/:
+drwxr-xr-x 1 elyns 197609     0 2026-11-21 12:42 .
+drwxr-xr-x 1 elyns 197609     0 2026-11-14 17:24 ..
+-rw-r--r-- 1 elyns 197609 22523 2026-11-14 17:24 pvgis_villes.json
+-rw-r--r-- 1 elyns 197609 43413 2026-11-21 12:42 temperatures_villes.json
+
+================ src/silver/nettoyage.py - début 18:53:41 ================
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+[2026-12-11 18:53:53] Spark 3.5.3 | script=silver_nettoyage | stockage=file:///C:/Users/elyns/Desktop/fiche cours ING4/Projet/bigdata_project_transition_energetique/data
+DPE bruts : 22457 lignes
+DPE propres : 22195 lignes
+   -> écrit : silver/dpe_propre
+Stations : 620 | date de référence des prix : 2026-11-14 16:44:38
+Prix de carburant propres : 1040 lignes
+   -> écrit : silver/carburants_propre
++----------+-------------------------------------------------+---------------+------------+-----------+-------------------------------------------------------------------+
+|source    |probleme                                         |lignes_touchees|lignes_total|pourcentage|traitement                                                         |
++----------+-------------------------------------------------+---------------+------------+-----------+-------------------------------------------------------------------+
+|DPE       |doublon de numero_dpe                            |0              |22457       |0.0        |ligne supprimée                                                    |
+|DPE       |surface manquante                                |10             |22457       |0.04       |ligne supprimée                                                    |
+|DPE       |surface hors de [15, 500] m²                     |233            |22457       |1.04       |ligne supprimée                                                    |
+|DPE       |consommation de chauffage manquante ou nulle     |1              |22457       |0.0        |ligne supprimée                                                    |
+|DPE       |consommation par m² hors de [5, 800] kWh         |19             |22457       |0.08       |ligne supprimée                                                    |
+|DPE       |zone climatique vide ou 'Non affecté'            |633            |22457       |2.82       |zone reprise du département                                        |
+|DPE       |zone climatique incohérente avec le département  |255            |22457       |1.14       |zone reprise du département                                        |
+|DPE       |énergie de chauffage manquante                   |0              |22457       |0.0        |ligne gardée, exclue des calculs en euros                          |
+|DPE       |année de construction manquante                  |10200          |22457       |45.42      |ligne gardée (colonne non utilisée dans les calculs)               |
+|DPE       |qualité d'isolation des murs manquante           |0              |22457       |0.0        |ligne exclue du calcul isolation des murs                          |
+|DPE       |qualité d'isolation de la toiture manquante      |10761          |22457       |47.92      |ligne exclue du calcul isolation toiture (souvent combles aménagés)|
+|Carburants|prix absent (carburant non vendu dans la station)|182            |1240        |14.68      |ligne supprimée                                                    |
+|Carburants|prix de plus de 30 jours                         |18             |1240        |1.45       |ligne supprimée                                                    |
+|Carburants|prix hors de [1.0, 3.0] €/L                      |0              |1240        |0.0        |ligne supprimée                                                    |
++----------+-------------------------------------------------+---------------+------------+-----------+-------------------------------------------------------------------+
+   -> écrit : silver/rapport_qualite
+================ src/silver/nettoyage.py - fin 18:54:10 (code 0) ================
+
+================ src/gold/rentabilite.py - début 18:54:10 ================
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+[2026-12-11 18:54:16] Spark 3.5.3 | script=gold_rentabilite | stockage=file:///C:/Users/elyns/Desktop/fiche cours ING4/Projet/bigdata_project_transition_energetique/data
+   -> écrit : gold/detail_isolation
+   -> écrit : gold/rentabilite
+   -> écrit : gold/rentabilite_par_zone
+   -> graphique : data\gold\graphique_rentabilite.png
+   -> graphique : data\gold\graphique_bilan.png
+   -> graphique : data\gold\graphique_bilan_5ans.png
+   -> graphique : data\gold\graphique_zones.png
+================ src/gold/rentabilite.py - fin 18:54:40 (code 0) ================
+
+================ src/verification/verif_duckdb.py - début 18:54:41 ================
+Vérification indépendante DuckDB 2.0.0 - 2026-12-11 18:54:42
+Source : data\bronze\dpe\dpe_maisons.csv (données brutes, bronze)
+Maisons après nettoyage : DuckDB = 22195 (Spark a trouvé 22195 lors du nettoyage silver)
+Pompe à chaleur : gain par an et années de retour, Spark contre DuckDB
+departement                                          solution  gain_spark  gain_duckdb  retour_spark  retour_duckdb  identique
+         13                  Pompe à chaleur (remplace fioul)      2720.0       2720.0           3.7            3.7       True
+         35                  Pompe à chaleur (remplace fioul)      2811.0       2811.0           3.6            3.6       True
+         67                  Pompe à chaleur (remplace fioul)      3244.0       3244.0           3.1            3.1       True
+         75                  Pompe à chaleur (remplace fioul)      3257.0       3257.0           3.1            3.1       True
+         13                    Pompe à chaleur (remplace gaz)      1321.0       1321.0           7.6            7.6       True
+         35                    Pompe à chaleur (remplace gaz)      1254.0       1254.0           8.0            8.0       True
+         67                    Pompe à chaleur (remplace gaz)      1711.0       1711.0           5.8            5.8       True
+         75                    Pompe à chaleur (remplace gaz)      2261.0       2261.0           4.4            4.4       True
+         13 Pompe à chaleur (remplace radiateurs électriques)       661.0        661.0          15.1           15.1       True
+         35 Pompe à chaleur (remplace radiateurs électriques)       951.0        951.0          10.5           10.5       True
+         67 Pompe à chaleur (remplace radiateurs électriques)      1251.0       1251.0           8.0            8.0       True
+         75 Pompe à chaleur (remplace radiateurs électriques)       669.0        669.0          15.0           15.0       True
+RÉSULTAT : 12/12 résultats identiques entre Spark et DuckDB  -> pipeline Spark VALIDÉ
+Compte rendu écrit : evidence\verification_duckdb.txt
+================ src/verification/verif_duckdb.py - fin 18:54:43 (code 0) ================

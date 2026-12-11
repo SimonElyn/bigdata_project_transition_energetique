@@ -7,7 +7,7 @@
   Rapport du projet (4 pages maximum).
   Pour obtenir le PDF : ouvrir ce fichier dans Edge ou Chrome, Ctrl+P,
   « Enregistrer au format PDF », marges « Par défaut », cocher « Graphiques d'arrière-plan ».
-  Les passages surlignés en jaune [À COMPLÉTER] sont à remplir après la session Onyxia.
+  Le passage surligné en jaune [GrXX] est à remplir avec le numéro de groupe.
 -->
 <style>
   @page { size: A4; margin: 14mm 15mm; }
@@ -37,7 +37,7 @@
 <body>
 
 <h1>Rentabilité de la transition énergétique : comparatif par zone climatique</h1>
-<p class="sous-titre">Framework Big Data - ING4 - <span class="todo">[GrXX]</span> - Simon Elyn, Yohann <span class="todo">[NOM]</span>, Yacine <span class="todo">[NOM]</span>
+<p class="sous-titre">Framework Big Data - ING4 - <span class="todo">[GrXX]</span> - Simon Elyn, Yacine Yendi
 - Dépôt : github.com/SimonElyn/bigdata_project_transition_energetique</p>
 
 <h2>1. Problématique et données</h2>
@@ -70,7 +70,7 @@ téléchargées par les scripts à chaque exécution : rien n'est copié à la m
   <div class="verif"><b>Vérification</b>Calcul refait en SQL avec DuckDB + benchmark. <i>src/verification/</i></div>
 </div>
 <ul>
-  <li><b>Stockage :</b> bucket S3 (MinIO) d'Onyxia, <code>s3://<span class="todo">[id_onyxia]</span>/energie/{bronze,silver,gold}/</code>.
+  <li><b>Stockage :</b> prévu sur le bucket S3 d'Onyxia, <code>s3://&lt;id_onyxia&gt;/energie/{bronze,silver,gold}/</code>. <b>Le 11/12, Onyxia (onyxia.adm.adaltas.cloud) refusait toute connexion</b> (« Authentication is currently unavailable ») : le pipeline a donc été exécuté en local, avec le même code.
       Une seule variable <code>STORAGE=local|s3</code> fait tourner le même code sur un PC ou sur Onyxia (<code>src/commun.py</code>).</li>
   <li><b>Parquet en silver et gold :</b> format colonne, compressé et typé ; Spark ne lit que les colonnes utiles.
       Le CSV est gardé en bronze (fidélité à la source) et en sortie gold (lisible par tous).</li>
@@ -162,7 +162,8 @@ ne font pas perdre de maisons : l'année n'entre dans aucun calcul, et une toitu
 <h2>7. Preuves</h2>
 <table>
 <tr><th>Fichier</th><th>Ce qu'il prouve</th></tr>
-<tr><td><code>evidence/01_...png</code> à <code>08_...png</code></td><td class="todo">[À COMPLÉTER après Onyxia] service Onyxia, ID et date/heure visibles : upload bronze sur S3, exécution de chaque script, rapport qualité, listing silver et gold sur S3, Spark UI</td></tr>
+<tr><td><code>evidence/execution_locale.txt</code></td><td>journal daté de l'exécution du pipeline (silver, gold, vérification DuckDB) le 11/12/2026</td></tr>
+<tr><td><code>evidence/onyxia_indisponible.txt</code>, <code>00_onyxia_indisponible.jpg</code></td><td>la panne d'authentification d'Onyxia constatée le 11/12/2026 (message, heures, tests réseau)</td></tr>
 <tr><td><code>evidence/verification_duckdb.txt</code></td><td>22 195 maisons et 12/12 résultats identiques entre Spark et DuckDB</td></tr>
 <tr><td><code>evidence/benchmark.csv</code>, <code>benchmark.png</code></td><td>temps de pandas, DuckDB et Spark de 22 457 à 1,1 million de lignes</td></tr>
 <tr><td><code>data/silver/rapport_qualite.csv</code> (sur S3 : <code>silver/rapport_qualite/</code>)</td><td>le comptage des problèmes de qualité de la section 3</td></tr>

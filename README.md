@@ -2,8 +2,7 @@
 
 ## Auteurs
 - Simon Elyn ([@SimonElyn](https://github.com/SimonElyn))
-- Yohann ([@Yohannkp](https://github.com/Yohannkp))
-- Yacine ([@Yacine0808](https://github.com/Yacine0808))
+- Yacine Yendi ([@Yacine0808](https://github.com/Yacine0808))
 
 ## Problématique
 En combien d'années se rentabilisent l'isolation (murs, toiture), la pompe à chaleur, les panneaux solaires et la voiture électrique pour une maison individuelle ?
@@ -71,6 +70,7 @@ python src/verification/benchmark.py
 **Relancer une étape** : chaque script relit la couche précédente et réécrit la sienne (mode `overwrite`). On peut donc relancer une étape seule, par exemple `python src/gold/rentabilite.py` après avoir modifié une hypothèse. `python src/gold/graphique.py` redessine les graphiques sans Spark, à partir de `data/gold/rentabilite.csv`.
 
 ## Résultats et preuves
+- **Onyxia** : le 11/12/2026, l'authentification d'onyxia.adm.adaltas.cloud était indisponible (`evidence/onyxia_indisponible.txt`). Le pipeline a été exécuté en local avec le même code (`evidence/execution_locale.txt`) ; il suffit de `STORAGE=s3` pour le relancer sur Onyxia.
 - `src/resultats.ipynb` : tableau des années de retour par solution et par département, classement, graphique.
 - `src/hypotheses/hypotheses_projet_transition_energetique.html` : synthèse lisible de toutes les hypothèses.
 - `evidence/verification_duckdb.txt` : le calcul de la pompe à chaleur refait en SQL avec DuckDB à partir des données brutes donne 12 résultats sur 12 identiques à Spark.

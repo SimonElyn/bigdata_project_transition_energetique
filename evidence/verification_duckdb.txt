@@ -1,4 +1,4 @@
-Vérification indépendante DuckDB 2.0.0 - 2026-11-21 12:52:07
+Vérification indépendante DuckDB 2.0.0 - 2026-12-11 18:54:42
 Source : data\bronze\dpe\dpe_maisons.csv (données brutes, bronze)
 
 Maisons après nettoyage : DuckDB = 22195 (Spark a trouvé 22195 lors du nettoyage silver)

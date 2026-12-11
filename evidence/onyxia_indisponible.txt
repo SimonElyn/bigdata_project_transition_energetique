@@ -1,0 +1,15 @@
+Tentative d'exécution sur Onyxia (onyxia.adm.adaltas.cloud) - 2026-12-11 18:53:21
+
+1. Catalogue > Vscode-pyspark > « Lancer » : la page affiche l'alerte
+   « Authentication is currently unavailable. Please try again later. »
+   (capture : evidence/00_onyxia_indisponible.jpg, bouton « Connexion » toujours affiché, chargement sans fin)
+2. Bouton « Connexion » : même alerte, à chaque essai entre 18h45 et 18h55.
+3. Vérifications réseau au même moment :
+   - https://onyxia.adm.adaltas.cloud/ : HTTP 200 (le site répond)
+   - serveur d'authentification keycloak.adm.adaltas.cloud (realm adaltas) : HTTP 200
+   => le site et Keycloak répondent, mais l'application Onyxia refuse l'authentification :
+      impossible d'ouvrir une session, donc de lancer un service ou d'accéder au bucket S3.
+
+Conséquence : le pipeline a été exécuté en local (STORAGE=local), voir evidence/execution_locale.txt.
+Le code est prêt pour S3 (variable STORAGE=s3, script src/bronze/envoi_s3.py) et sera relancé
+sur Onyxia dès que le service sera de nouveau disponible.
