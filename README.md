@@ -1,8 +1,9 @@
 # Rentabilité de la transition énergétique : comparatif par zone climatique
 
 ## Auteurs
-- Simon Elyn ([@SimonElyn](https://github.com/SimonElyn))
-- Yacine Yendi ([@Yacine0808](https://github.com/Yacine0808))
+- Simon
+- Yacine
+- Yendi 
 
 ## Problématique
 En combien d'années se rentabilisent l'isolation (murs, toiture), la pompe à chaleur, les panneaux solaires et la voiture électrique pour une maison individuelle ?
