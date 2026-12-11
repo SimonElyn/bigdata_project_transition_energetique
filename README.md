@@ -13,7 +13,7 @@ Une seule formule pour toutes les solutions : **années de retour = investisseme
 
 ## Prérequis
 - Python ≥ 3.10 et Java 17 ou plus récent (pour Spark) : `pip install -r requirements.txt`
-- Pour travailler sur S3 : un compte Onyxia (SSP Cloud) avec un service **VSCode-python** ou **Jupyter-pyspark**, puis `export S3_BUCKET=<votre_id_onyxia>`. Les identifiants S3 sont injectés par Onyxia ; sur un PC, les copier depuis *Mon compte > Connexion au stockage*.
+- Pour travailler sur S3 : un compte Onyxia (SSP Cloud) avec un service **VSCode-pyspark** ou **Jupyter-pyspark** (Java et Spark y sont déjà installés, contrairement à VSCode-python), puis `export S3_BUCKET=<votre_id_onyxia>`. Les identifiants S3 sont injectés par Onyxia ; sur un PC, les copier depuis *Mon compte > Connexion au stockage*.
 
 ## Dataset
 | Source | URL | Licence | Contenu gardé | Taille |
